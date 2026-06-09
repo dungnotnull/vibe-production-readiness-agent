@@ -1,0 +1,15 @@
+﻿[project]
+name = "vibe-production-readiness-agent-python"
+version = "0.1.0"
+description = "Python AST analysis sidecar for vibe-production-readiness-agent"
+requires-python = ">=3.11"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[tool.black]
+line-length = 100
+
+[tool.isort]
+profile = "black"

@@ -1,0 +1,57 @@
+﻿# Sample Blueprint for testing — Node.js Hexagonal
+name: "Test Project - Hexagonal"
+architectureStyle: "hexagonal"
+
+layers:
+  domain:
+    description: "Core business logic"
+    paths:
+      - "src/domain/**"
+      - "src/core/**"
+    allowedImportsFrom: []
+    forbiddenImportsFrom:
+      - "src/infrastructure/**"
+      - "src/controllers/**"
+    forbiddenExternals:
+      - "typeorm"
+      - "prisma"
+      - "express"
+
+  application:
+    description: "Use cases and ports"
+    paths:
+      - "src/application/**"
+      - "src/use-cases/**"
+    allowedImportsFrom:
+      - "src/domain/**"
+    forbiddenImportsFrom:
+      - "src/infrastructure/**"
+    forbiddenExternals:
+      - "typeorm"
+      - "prisma"
+
+  infrastructure:
+    description: "Database and external services"
+    paths:
+      - "src/infrastructure/**"
+    allowedImportsFrom:
+      - "src/domain/**"
+      - "src/application/**"
+    forbiddenImportsFrom: []
+
+  presentation:
+    description: "HTTP controllers"
+    paths:
+      - "src/controllers/**"
+      - "src/routes/**"
+    allowedImportsFrom:
+      - "src/application/**"
+    forbiddenImportsFrom:
+      - "src/domain/**"
+      - "src/infrastructure/**"
+
+customRules:
+  - id: "test-rule-1"
+    description: "Test custom rule"
+    severity: "HIGH"
+    pattern: "console\\.log\\("

@@ -1,0 +1,64 @@
+﻿name: 'Vibe Production Readiness Review'
+description: 'AI-powered production readiness check for pull requests'
+branding:
+  icon: 'shield'
+  color: 'red'
+
+inputs:
+  github-token:
+    description: 'GitHub token for API access'
+    required: true
+  anthropic-api-key:
+    description: 'Anthropic API key for LLM reviews'
+    required: true
+  blueprint-path:
+    description: 'Path to Architecture Blueprint file'
+    required: false
+    default: 'ARCHITECTURE-BLUEPRINT.md'
+  fail-on-severity:
+    description: 'Severities that cause CI failure'
+    required: false
+    default: 'BLOCKER'
+  post-review-comment:
+    description: 'Post a review comment on the PR'
+    required: false
+    default: 'true'
+  post-pr-labels:
+    description: 'Add labels to the PR'
+    required: false
+    default: 'true'
+
+outputs:
+  status:
+    description: 'Review status: APPROVED, APPROVED_WITH_WARNINGS, or BLOCKED'
+    value: 'review-status'
+  findings-count:
+    description: 'Total number of findings'
+    value: 'findings-count'
+  blocker-count:
+    description: 'Number of BLOCKER findings'
+    value: 'blocker-count'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Install agent
+      shell: bash
+      run: npm ci --omit=dev
+
+    - name: Run Production Readiness Review
+      id: review
+      shell: bash
+      run: |
+        node dist/cli/index.js review --pr ` + process.env.PR_NUMBER + ` --ci --fail-on ` + process.env.FAIL_ON + ` --format json > review-result.json || true
+        echo "status=review-status" >> 

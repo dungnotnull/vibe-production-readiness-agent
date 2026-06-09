@@ -1,0 +1,35 @@
+﻿version: '3.8'
+
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - ANTHROPIC_API_KEY=\
+      - GITHUB_TOKEN=\
+      - GITHUB_REPO=\
+      - ANTHROPIC_MODEL=\
+      - LOG_LEVEL=\
+      - KNOWLEDGE_BRAIN_PATH=/app/SECOND-KNOWLEDGE-BRAIN.md
+      - CHROMA_HOST=chromadb
+      - CHROMA_PORT=8000
+    volumes:
+      - ./SECOND-KNOWLEDGE-BRAIN.md:/app/SECOND-KNOWLEDGE-BRAIN.md:ro
+      - ./src/blueprints:/app/src/blueprints:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - chromadb
+
+  chromadb:
+    image: chromadb/chroma:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+
+volumes:
+  chroma_data:

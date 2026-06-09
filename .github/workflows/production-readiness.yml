@@ -1,0 +1,53 @@
+﻿name: Production Readiness Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR number to review'
+        required: false
+
+jobs:
+  readiness-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Run Production Readiness Review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPO: "${{ github.repository }}"
+        run: |
+          PR_NUMBER=${{ github.event.pull_request.number || inputs.pr_number || 0 }}
+          if [ "" -gt 0 ]; then
+            node dist/cli/index.js review --pr  --ci --fail-on BLOCKER HIGH --format github-annotation
+          else
+            node dist/cli/index.js review --dir ./src --ci --fail-on BLOCKER
+          fi
+
+      - name: Upload Review Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: readiness-report
+          path: readiness-report.json

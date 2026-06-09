@@ -1,0 +1,17 @@
+﻿# Python sidecar requirements
+# These are only needed for the Python AST parser sidecar
+
+# No external dependencies required — the Python AST parser uses only the standard library:
+# - ast module (built-in)
+# - json module (built-in)
+# - sys module (built-in)
+# - typing module (built-in, Python 3.5+)
+
+# Optional dependencies for knowledge crawler (Phase 4):
+# arxiv>=2.1.0
+# trafilatura>=1.8.0
+# feedparser>=6.0.0
+
+# Optional for ChromaDB integration (Phase 4):
+# chromadb>=0.5.0
+# sentence-transformers>=3.0.0

@@ -1,0 +1,51 @@
+﻿diff --git a/src/domain/user/UserService.ts b/src/domain/user/UserService.ts
+new file mode 100644
+index 0000000..abc1234
+--- /dev/null
++++ b/src/domain/user/UserService.ts
+@@ -0,0 +1,15 @@
++import { UserRepository } from '../../infrastructure/database/UserRepository';
++
++export class UserService {
++  constructor(private userRepo: UserRepository) {}
++
++  async createUser(name: string, email: string): Promise<User> {
++    const existing = await this.userRepo.findByEmail(email);
++    if (existing) {
++      throw new Error('User already exists');
++    }
++    const user = new User(name, email);
++    await this.userRepo.save(user);
++    return user;
++  }
++}
+diff --git a/src/controllers/OrderController.ts b/src/controllers/OrderController.ts
+new file mode 100644
+index 0000000..def5678
+--- /dev/null
++++ b/src/controllers/OrderController.ts
+@@ -0,0 +1,20 @@
++import { OrderRepositoryImpl } from '../../infrastructure/database/OrderRepositoryImpl';
++
++const router = Router();
++
++router.post('/orders', async (req, res) => {
++  const orderRepo = new OrderRepositoryImpl();
++  try {
++    const order = await orderRepo.create(req.body);
++    res.json(order);
++  } catch (err) {
++    res.json(err);
++  }
++});
++
++export { router };
+diff --git a/src/config/database.ts b/src/config/database.ts
+new file mode 100644
+index 0000000..ghi9012
+--- /dev/null
++++ b/src/config/database.ts
+@@ -0,0 +1,3 @@
++const DATABASE_URL = 'postgresql://admin:password123@db.example.com:5432/mydb';
++const API_KEY = 'sk-ant-api03-supersecretkey1234567890';
++
